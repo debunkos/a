@@ -13,12 +13,12 @@ jobs:
           for f in AndroidManifest.xml MainActivity.kt BleBridge.kt NotifyBridge.kt app-build.gradle.kts index.html ic_launcher.xml ic_notif.xml settings.gradle.kts build.gradle.kts gradle.properties; do
             test -f "$f" || { echo "FEHLER: Datei $f fehlt im Repository"; exit 1; }
           done
-          mkdir -p app/src/main/kotlin/de/pushup/app app/src/main/assets app/src/main/res/drawable
+          mkdir -p app/src/main/kotlin/de/a/app app/src/main/assets app/src/main/res/drawable
           mv app-build.gradle.kts app/build.gradle.kts
           mv AndroidManifest.xml app/src/main/AndroidManifest.xml
-          mv MainActivity.kt app/src/main/kotlin/de/pushup/app/MainActivity.kt
-          mv BleBridge.kt app/src/main/kotlin/de/pushup/app/BleBridge.kt
-          mv NotifyBridge.kt app/src/main/kotlin/de/pushup/app/NotifyBridge.kt
+          mv MainActivity.kt app/src/main/kotlin/de/a/app/MainActivity.kt
+          mv BleBridge.kt app/src/main/kotlin/de/a/app/BleBridge.kt
+          mv NotifyBridge.kt app/src/main/kotlin/de/a/app/NotifyBridge.kt
           mv index.html app/src/main/assets/index.html
           mv ic_launcher.xml app/src/main/res/drawable/ic_launcher.xml
           mv ic_notif.xml app/src/main/res/drawable/ic_notif.xml
