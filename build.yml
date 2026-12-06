@@ -1,0 +1,54 @@
+name: Build APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Projektstruktur einrichten
+        run: |
+          for f in AndroidManifest.xml MainActivity.kt BleBridge.kt NotifyBridge.kt app-build.gradle.kts index.html ic_launcher.xml ic_notif.xml settings.gradle.kts build.gradle.kts gradle.properties; do
+            test -f "$f" || { echo "FEHLER: Datei $f fehlt im Repository"; exit 1; }
+          done
+          mkdir -p app/src/main/kotlin/de/pushup/app app/src/main/assets app/src/main/res/drawable
+          mv app-build.gradle.kts app/build.gradle.kts
+          mv AndroidManifest.xml app/src/main/AndroidManifest.xml
+          mv MainActivity.kt app/src/main/kotlin/de/pushup/app/MainActivity.kt
+          mv BleBridge.kt app/src/main/kotlin/de/pushup/app/BleBridge.kt
+          mv NotifyBridge.kt app/src/main/kotlin/de/pushup/app/NotifyBridge.kt
+          mv index.html app/src/main/assets/index.html
+          mv ic_launcher.xml app/src/main/res/drawable/ic_launcher.xml
+          mv ic_notif.xml app/src/main/res/drawable/ic_notif.xml
+          find . -path ./.git -prune -o -type f -print
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Android-SDK vorbereiten
+        run: |
+          SDKM=$(command -v sdkmanager || ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: APK bauen
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
+      - name: Fehler zusammenfassen
+        if: failure()
+        run: |
+          {
+            echo "## Fehler im Bau"
+            echo '```'
+            grep -n -E "^e: |error:|What went wrong|AAPT|Execution failed|Unresolved|FAILED" -A4 build.log | head -80
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OIXII-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
